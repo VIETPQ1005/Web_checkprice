@@ -1,0 +1,11 @@
+# Dependencies & Netlify local state
+node_modules/
+.netlify/
+__pycache__/
+*.pyc
+
+# Local temp & logs
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

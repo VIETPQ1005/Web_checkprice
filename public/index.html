@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHONG VŨ // ACCY CheckPrice &amp; Spec Evaluator</title>
+  <meta name="description"
+    content="Công cụ So sánh Giá Đa đối thủ (TGDĐ, CellphoneS, FPT, Hacom) &amp; Bảng Thông Số Kỹ Thuật + Đánh giá Sản phẩm mới NCC (Phụ kiện kết nối NH11-01-04)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=20261201a" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="./app.js?v=20261201a" defer></script>
+</head>
+
+<body>
+  <div class="app-shell hide-sidebar" id="appShell">
+    <!-- 1. FAR-LEFT ELECTRIC BLUE NAVIGATION RAIL -->
+    <aside class="nav-rail" aria-label="Menu điều hướng CheckPrice">
+      <div class="rail-logo pv-accy-rail-logo" title="PHONG VŨ // ACCY CheckPrice &amp; Spec Evaluator">
+        <div class="pv-rail-emblem">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="10.5,2.2 18.8,10.5 10.5,18.8 2.2,10.5" fill="#3EE0FF" />
+            <circle cx="26.5" cy="10.5" r="6.3" fill="#3EE0FF" />
+            <circle cx="10.5" cy="26.5" r="6.3" fill="#3EE0FF" />
+            <rect x="20.2" y="20.2" width="12.6" height="12.6" rx="0.8" fill="#3EE0FF" />
+          </svg>
+        </div>
+        <div class="pv-rail-word">
+          <span class="pv-rail-sub">PHONGVU</span>
+          <span class="pv-rail-accy">CHECKPRICE</span>
+        </div>
+      </div>
+
+      <nav class="rail-menu" id="railMenu">
+        <button class="rail-item rail-item-featured active" data-view="pricecompare"
+          title="So Sánh Giá bán Phong Vũ với nhiều Website đối thủ (Thế Giới Di Động, CellphoneS, FPT Shop, Hacom)">
+          <span class="rail-featured-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v18" />
+            <path d="M5 7h14" />
+            <path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z" />
+            <path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z" />
+            <path d="M8 21h8" />
+          </svg>
+          <span>So Sánh<br />Giá</span>
+        </button>
+
+        <button class="rail-item rail-item-pkkn" data-view="pkknspecs"
+          title="Bảng Thông Số Kỹ Thuật &amp; Đánh Giá Sản Phẩm Mới NCC Chào Hàng — Subcat NH11-01-04 Phụ kiện kết nối">
+          <span class="rail-pkkn-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 2v5" />
+            <path d="M9 4h6" />
+            <rect x="7" y="7" width="10" height="6" rx="2" />
+            <path d="M9 13v3a3 3 0 0 0 6 0v-3" />
+            <path d="M12 19v3" />
+          </svg>
+          <span>PK Kết<br />Nối Specs</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="rail-item" id="themeToggleRailBtn" title="Chuyển chế độ Tối / Sáng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <span id="railThemeLabel">Sáng / Tối</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. MAIN WORKSPACE -->
+    <main class="main-canvas">
+      <!-- TOP APP HEADER BAR -->
+      <header class="cp-top-canvas-bar">
+        <div class="cp-top-left">
+          <div class="pv-accy-brand" title="PHONG VŨ // ACCY CheckPrice &amp; Spec Evaluator">
+            <div class="pv-brand-mark">
+              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <polygon points="10.5,2.2 18.8,10.5 10.5,18.8 2.2,10.5" fill="#1435C3" />
+                <circle cx="26.5" cy="10.5" r="6.3" fill="#1435C3" />
+                <circle cx="10.5" cy="26.5" r="6.3" fill="#1435C3" />
+                <rect x="20.2" y="20.2" width="12.6" height="12.6" rx="0.8" fill="#1435C3" />
+              </svg>
+            </div>
+            <div class="pv-brand-text">
+              <div class="pv-brand-top">
+                <span class="pv-wordmark">PHONGVU</span><span class="pv-vn">.VN</span>
+              </div>
+              <span class="pv-accy-pill">CHECKPRICE &amp; SPECS</span>
+            </div>
+          </div>
+
+          <div class="inv-top-banner" id="invTopBanner">
+            <span class="inv-banner-title" id="invTopBannerTitle">⚖️ SO SÁNH GIÁ ĐA ĐỐI THỦ:</span>
+            <div class="pc-cat-hero-switch is-top-banner" id="pcTopBannerCatSwitch"
+              title="Chọn ngành hàng: Ổ cứng gắn ngoài (OCGN) hoặc Loa (LOA)">
+              <button type="button" class="pc-cat-hero-btn active" data-pc-cat="ocgn">💾 OCGN</button>
+              <button type="button" class="pc-cat-hero-btn" data-pc-cat="loa">🔊 LOA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-top-right">
+          <a href="http://localhost:8080" target="_blank" rel="noopener noreferrer" class="btn-mini"
+            title="Mở Dashboard Báo cáo chính (Web_report Local :8080)">📊 Web_report ↗</a>
+          <div class="theme-switch-group" id="themeSwitchGroup" role="group" aria-label="Chế độ giao diện">
+            <button type="button" class="theme-switch-btn active" data-theme-val="dark" title="Giao diện tối">🌙 Tối</button>
+            <button type="button" class="theme-switch-btn" data-theme-val="light" title="Giao diện sáng">☀️ Sáng</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           VIEW 1: MULTI-COMPETITOR PRICE COMPARE (PHONG VŨ vs TGDD • CELLPHONES • FPT • HACOM)
+           ================================================================ -->
+      <section class="view-pane active" id="view-pricecompare">
+        <div class="inv-filter-bar">
+          <div class="topbar-filters">
+            <div class="pc-cat-hero-switch" id="pcCatSwitchGroup"
+              title="Chuyển đổi giữa So Sánh Giá OCGN (Ổ cứng gắn ngoài) và LOA (7 thương hiệu)">
+              <button type="button" class="pc-cat-hero-btn active" data-pc-cat="ocgn">💾 OCGN</button>
+              <button type="button" class="pc-cat-hero-btn" data-pc-cat="loa">🔊 LOA</button>
+            </div>
+            <div class="seg-tabs" id="pcModeTabs"
+              title="Chế độ xem Ma trận so sánh ngang hoặc Danh sách SP đối thủ chưa có tại PV">
+              <button type="button" class="seg-btn active" data-val="matrix">⚖️ Ma trận Đối thủ</button>
+              <button type="button" class="seg-btn" data-val="unmatched">🔍 SP Đối thủ chưa khớp PV</button>
+            </div>
+            <div class="seg-tabs pc-logo-filter-tabs" id="pcCompTabs" title="Lọc theo Website đối thủ">
+              <button type="button" class="seg-btn active" data-val="all">Tất cả Đối thủ</button>
+              <button type="button" class="seg-btn" data-val="both">Có ở ≥2 Đối thủ</button>
+              <button type="button" class="seg-btn pc-logo-tab-btn" data-val="tgdd" title="Thế Giới Di Động">
+                <span class="pc-logo-chip is-tgdd"><img src="./logos/tgdd.png" alt="Thế Giới Di Động" /></span>
+              </button>
+              <button type="button" class="seg-btn pc-logo-tab-btn" data-val="cps" title="CellphoneS">
+                <span class="pc-logo-chip is-cps"><img src="./logos/cps.png" alt="CellphoneS" /></span>
+              </button>
+              <button type="button" class="seg-btn pc-logo-tab-btn" data-val="fpt" title="FPT Shop">
+                <span class="pc-logo-chip is-fpt"><img src="./logos/fpt.png" alt="FPT Shop" /></span>
+              </button>
+              <button type="button" class="seg-btn pc-logo-tab-btn" data-val="hacom" title="Hacom">
+                <span class="pc-logo-chip is-hacom"><img src="./logos/hacom.png" alt="Hacom" /></span>
+              </button>
+            </div>
+            <div class="seg-tabs" id="pcStatusTabs" title="Lọc theo vị thế giá Phong Vũ">
+              <button type="button" class="seg-btn active" data-val="all">Tất cả vị thế</button>
+              <button type="button" class="seg-btn" data-val="pv_higher">⚠️ PV Cao hơn</button>
+              <button type="button" class="seg-btn" data-val="pv_win">✅ PV Rẻ / Bằng</button>
+            </div>
+            <select id="pcFilterBrand" class="dark-select" title="Lọc theo Thương hiệu (Brand)">
+              <option value="">Tất cả Brand</option>
+            </select>
+            <select id="pcFilterType" class="dark-select" title="Lọc theo loại">
+              <option value="">SSD / HDD</option>
+              <option value="SSD">SSD</option>
+              <option value="HDD">HDD</option>
+            </select>
+            <select id="pcFilterCap" class="dark-select" title="Lọc theo Dung lượng / Công suất">
+              <option value="">Dung lượng</option>
+            </select>
+            <button type="button" class="btn-reset-mini" id="pcResetBtn">↺ Reset</button>
+            <button type="button" class="btn-scan-price" id="pcOpenScanModalBtn"
+              title="Admin cập nhật thay đổi giá từ các Agent &amp; Form Excel so_sanh_gia.xlsx">🛠️ Admin Cập nhật thay đổi giá</button>
+          </div>
+        </div>
+
+        <div class="chips-strip">
+          <div class="chips-list" id="pcActiveChips"></div>
+          <div class="insight-inline" id="pcInsightText">Đang tải dữ liệu so sánh giá đa đối thủ...</div>
+        </div>
+
+        <div class="panel-block pc-change-alert-panel" id="pcChangeAlertPanel">
+          <div class="pc-change-head">
+            <div class="pc-change-title-group">
+              <span class="pc-change-pill">🔔 THÔNG BÁO GIÁ THAY ĐỔI TỪ AGENT</span>
+              <span class="pc-change-window mono" id="pcUpdateWindowBadge">Khung thời gian giữa 2 lần cập nhật: --</span>
+            </div>
+            <div class="pc-change-actions">
+              <span class="pc-change-count mono" id="pcChangeCountBadge">0 biến động</span>
+              <a href="./data/so_sanh_gia.xlsx" download="so_sanh_gia.xlsx" class="btn-mini"
+                title="Tải Form Excel so_sanh_gia.xlsx do Wall•E nén giá từ 4 Trinh sát">📥 Form Excel so_sanh_gia.xlsx</a>
+              <button type="button" class="btn-mini" id="pcToggleChangesBtn">Thu gọn / Mở rộng</button>
+            </div>
+          </div>
+          <div class="pc-change-body" id="pcChangeAlertBody">
+            <div class="table-wrap pc-change-table-wrap">
+              <table class="dark-table pc-change-table">
+                <thead>
+                  <tr>
+                    <th>Khung thời gian cập nhật</th>
+                    <th>Trinh sát báo cáo → Wall•E</th>
+                    <th>Đối thủ</th>
+                    <th>Biến động</th>
+                    <th>SKU PV &amp; Sản phẩm</th>
+                    <th class="num">Giá kỳ trước</th>
+                    <th class="num">Giá kỳ này</th>
+                    <th class="num">Thay đổi (VND / %)</th>
+                    <th class="num">Giá PV hiện tại</th>
+                  </tr>
+                </thead>
+                <tbody id="pcChangeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="pc-source-grid" id="pcSourceCardsGrid">
+          <div class="pc-source-card is-pv">
+            <div class="pc-src-head">
+              <span class="pc-src-badge is-pv">PHONG VŨ</span>
+              <span class="pc-src-cat mono">NH11-01-07 • OCGN</span>
+            </div>
+            <div class="pc-src-val mono" id="pcSrcPvCount">-- SKU</div>
+            <div class="pc-src-sub" id="pcSrcPvSub">Đang tải dữ liệu SKU Phong Vũ...</div>
+          </div>
+          <div class="pc-source-card is-tgdd">
+            <div class="pc-src-head">
+              <span class="pc-src-badge is-tgdd">THẾ GIỚI DI ĐỘNG</span>
+              <a href="https://www.thegioididong.com/o-cung-di-dong" target="_blank" rel="noopener noreferrer"
+                class="pc-src-link">thegioididong.com ↗</a>
+            </div>
+            <div class="pc-src-val mono" id="pcSrcTgddCount">-- SKU</div>
+            <div class="pc-src-sub" id="pcSrcTgddSub">Số SKU quét được tại TGDD</div>
+          </div>
+          <div class="pc-source-card is-cps">
+            <div class="pc-src-head">
+              <span class="pc-src-badge is-cps">CELLPHONES</span>
+              <a href="https://cellphones.com.vn/phu-kien/o-cung-di-dong.html" target="_blank" rel="noopener noreferrer"
+                class="pc-src-link">cellphones.com.vn ↗</a>
+            </div>
+            <div class="pc-src-val mono" id="pcSrcCpsCount">-- SKU</div>
+            <div class="pc-src-sub" id="pcSrcCpsSub">Số SKU quét được tại CellphoneS</div>
+          </div>
+          <div class="pc-source-card is-fpt">
+            <div class="pc-src-head">
+              <span class="pc-src-badge is-fpt">FPT SHOP</span>
+              <a href="https://fptshop.com.vn/phu-kien/o-cung-di-dong" target="_blank" rel="noopener noreferrer"
+                class="pc-src-link">fptshop.com.vn ↗</a>
+            </div>
+            <div class="pc-src-val mono" id="pcSrcFptCount">-- SKU</div>
+            <div class="pc-src-sub" id="pcSrcFptSub">Số SKU quét được tại FPT Shop</div>
+          </div>
+          <div class="pc-source-card is-hacom">
+            <div class="pc-src-head">
+              <span class="pc-src-badge is-hacom">HACOM</span>
+              <a href="https://hacom.vn/o-cung-di-dong" target="_blank" rel="noopener noreferrer"
+                class="pc-src-link">hacom.vn ↗</a>
+            </div>
+            <div class="pc-src-val mono" id="pcSrcHacomCount">-- SKU</div>
+            <div class="pc-src-sub" id="pcSrcHacomSub">Số SKU quét được tại Hacom</div>
+          </div>
+        </div>
+
+        <div class="bs-kpi-grid">
+          <div class="inv-kpi-card accent-blue">
+            <div class="inv-kpi-lbl">SKU Phong Vũ Khớp Đối Thủ</div>
+            <div class="inv-kpi-val mono" id="pcKpiTotal">--</div>
+            <div class="inv-kpi-sub mono" id="pcKpiTotalSub">Đang tải nguồn đối thủ...</div>
+          </div>
+          <div class="inv-kpi-card accent-crimson">
+            <div class="inv-kpi-lbl">PV Cao Hơn Giá Thấp Nhất TT</div>
+            <div class="inv-kpi-val mono" id="pcKpiHigher">--</div>
+            <div class="inv-kpi-sub mono neg" id="pcKpiHigherSub">Chênh lệch TB: --</div>
+          </div>
+          <div class="inv-kpi-card accent-emerald">
+            <div class="inv-kpi-lbl">PV Rẻ Nhất / Bằng Thị Trường</div>
+            <div class="inv-kpi-val mono" id="pcKpiCheaper">--</div>
+            <div class="inv-kpi-sub mono pos" id="pcKpiCheaperSub">-- rẻ hơn • -- bằng giá</div>
+          </div>
+          <div class="inv-kpi-card accent-cyan">
+            <div class="inv-kpi-lbl">Đối Chiếu Nhanh Từng Website</div>
+            <div class="inv-kpi-val mono" id="pcKpiOnlyTgdd">--</div>
+            <div class="inv-kpi-sub mono" id="pcKpiOnlyTgddSub">--</div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title" id="pcTableTitle">Ma trận So Sánh Giá — Phong Vũ vs Thế Giới Di Động &amp;
+                CellphoneS <span class="badge-blue">NH11-01-07 Ổ CỨNG GẮN NGOÀI</span></h2>
+              <span class="panel-hint" id="pcTableCountInfo">Mỗi dòng là 1 SKU Phong Vũ so sánh ngang giá bán thực tế
+                với từng Website đối thủ • Click mã SKU để xem thông tin chi tiết</span>
+            </div>
+            <div class="panel-controls">
+              <label class="pill-toggle pc-has-stock-toggle" id="pcHasStockToggleLabel"
+                title="Tích chọn để chỉ hiển thị các SKU đang Có Tồn Phong Vũ (Tồn kho PV > 0)">
+                <input type="checkbox" id="pcHasPvStockCheckbox" />
+                <span>📦 Có Tồn Phong Vũ</span>
+              </label>
+              <input type="search" id="pcSearchInput" class="dark-search"
+                placeholder="Tìm tên SP, SKU PV, Brand, Dung lượng..." />
+              <button type="button" class="btn-primary-blue" id="pcExportCsvBtn">⬇ Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap pc-table-wrap">
+            <table class="dark-table pc-compare-table">
+              <thead id="pcTableHead"></thead>
+              <tbody id="pcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: PHỤ KIỆN KẾT NỐI (NH11-01-04) — IN-STOCK TECHNICAL SPECS &
+                    SUPPLIER NEW PRODUCT OFFER EVALUATOR
+           ================================================================ -->
+      <section class="view-pane" id="view-pkknspecs">
+        <div class="inv-filter-bar pkkn-top-filter-bar">
+          <div class="topbar-filters">
+            <span class="local-filter-tag">🔌 NH11-01-04 • PHỤ KIỆN KẾT NỐI:</span>
+            <select id="pkknFilterStockMode" class="dark-select"
+              title="Chuyển đổi giữa: Chỉ xem mã Có tồn kho (>0), Toàn bộ mã Master Product (cả hết tồn), hoặc Chỉ mã Hết tồn kho (=0)">
+              <option value="in_stock">📦 Đang có tồn kho</option>
+              <option value="all">🗂️ Toàn bộ Master (Cả hết tồn)</option>
+              <option value="out_of_stock">⚠️ Đã có mã PV nhưng Hết tồn (=0)</option>
+            </select>
+            <select id="pkknFilterGroup" class="dark-select"
+              title="Lọc theo Nhóm sản phẩm (Bộ chia/Hub, Cáp HDMI, Cáp DP, Bộ chuyển LAN...)">
+              <option value="">Tất cả Nhóm SP</option>
+            </select>
+            <select id="pkknFilterBrand" class="dark-select"
+              title="Lọc theo Thương hiệu (Ugreen, Baseus, Orico, TP-Link...)">
+              <option value="">Tất cả Thương hiệu</option>
+            </select>
+            <select id="pkknFilterInputPort" class="dark-select" title="Lọc theo Cổng Đầu vào (Input Port)">
+              <option value="">Tất cả Cổng Đầu vào</option>
+            </select>
+            <select id="pkknFilterResolution" class="dark-select"
+              title="Lọc theo Độ phân giải / Chuẩn (8K, 4K@60Hz, 4K@30Hz, 1080P...)">
+              <option value="">Tất cả Độ phân giải</option>
+            </select>
+            <button type="button" class="btn-reset-mini" id="pkknResetFilterBtn" title="Xóa bộ lọc bảng thông số">↺ Reset</button>
+            <button type="button" class="btn-pkkn-refresh" id="pkknRefreshStockBtn"
+              title="Quét kiểm tra mã có tồn kho mới của Subcat Phụ kiện kết nối và Deepsearch cập nhật vào bảng thông số">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span id="pkknRefreshBtnText">🔄 Refresh (Quét mã có tồn kho mới)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chips-strip">
+          <div class="chips-list" id="pkknActiveChips"></div>
+          <div class="insight-inline" id="pkknInsightText">Đang tải bảng thông số kỹ thuật Phụ kiện kết nối...</div>
+        </div>
+
+        <div class="bs-kpi-grid">
+          <div class="inv-kpi-card accent-cyan">
+            <div class="inv-kpi-lbl">Tổng SKU Có Tồn Kho (PK Kết Nối)</div>
+            <div class="inv-kpi-val mono" id="pkknKpiSkuCount">-- SKU</div>
+            <div class="inv-kpi-sub mono" id="pkknKpiSkuSub">-- nhóm • -- thương hiệu</div>
+          </div>
+          <div class="inv-kpi-card accent-blue">
+            <div class="inv-kpi-lbl">Tổng Tồn Kho &amp; Giá Trị Tồn</div>
+            <div class="inv-kpi-val mono" id="pkknKpiInvQty">-- sp</div>
+            <div class="inv-kpi-sub mono" id="pkknKpiInvVal">Giá trị: --</div>
+          </div>
+          <div class="inv-kpi-card accent-emerald">
+            <div class="inv-kpi-lbl">Biên Lợi Nhuận Gộp TB (GM% / Markup)</div>
+            <div class="inv-kpi-val mono" id="pkknKpiAvgGm">--%</div>
+            <div class="inv-kpi-sub mono pos" id="pkknKpiAvgGmSub">Giá nhập TB: -- → Giá bán TB: --</div>
+          </div>
+          <div class="inv-kpi-card accent-amber">
+            <div class="inv-kpi-lbl">Sức Bán 30 Ngày &amp; 90 Ngày</div>
+            <div class="inv-kpi-val mono" id="pkknKpiSales30d">-- sp / 30D</div>
+            <div class="inv-kpi-sub mono" id="pkknKpiSales90d">90D: -- sp • Stock Days TB: -- ngày</div>
+          </div>
+        </div>
+
+        <div class="panel-block pkkn-eval-panel" id="pkknSupplierEvalPanel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">
+                🧪 Công cụ So Sánh &amp; Đánh Giá Sản Phẩm Mới Nhà Cung Cấp (NCC) Chào Hàng
+                <span class="badge-blue">BUYER DECISION ASSISTANT</span>
+              </h2>
+              <span class="panel-hint">Nhập Tên sản phẩm mới, Thông số kỹ thuật NCC, Giá nhập &amp; Giá bán dự kiến để
+                đối chiếu tự động với các SKU Phong Vũ đang kinh doanh cùng phân khúc kỹ thuật</span>
+            </div>
+            <div class="panel-controls">
+              <button type="button" class="btn-mini" id="pkknFillSampleHubBtn" title="Điền mẫu thử Hub USB-C 6 in 1">Mẫu thử: Hub 6-in-1</button>
+              <button type="button" class="btn-mini" id="pkknFillSampleCableBtn" title="Điền mẫu thử Cáp HDMI 2.1 8K 2m">Mẫu thử: Cáp HDMI 2.1 8K</button>
+              <button type="button" class="btn-mini" id="pkknClearEvalBtn" title="Xóa thông tin sản phẩm NCC đang nhập">✕ Xóa form</button>
+            </div>
+          </div>
+
+          <div class="pkkn-eval-form-grid">
+            <div class="pkkn-field-box pkkn-field-name">
+              <label for="pkknNewProdName" class="pkkn-field-label">1. Tên Sản phẩm mới (NCC chào hàng) <span class="req-star">*</span></label>
+              <input type="text" id="pkknNewProdName" class="dark-search pkkn-input"
+                placeholder="VD: Bộ chia Hub USB-C 6 in 1 sang HDMI 4K@60Hz + LAN Gigabit + PD 100W + 3xUSB 3.0..."
+                autocomplete="off" />
+            </div>
+
+            <div class="pkkn-field-box pkkn-field-specs">
+              <label for="pkknNewProdSpecs" class="pkkn-field-label">2. Thông số kỹ thuật NCC <span class="req-star">*</span></label>
+              <input type="text" id="pkknNewProdSpecs" class="dark-search pkkn-input"
+                placeholder="VD: Input USB-C, Output HDMI 4K@60Hz, RJ45 1000Mbps, USB 3.0 5Gbps, Sạc PD 100W, Vỏ nhôm, Dài 15cm, BH 18 tháng..."
+                autocomplete="off" />
+            </div>
+
+            <div class="pkkn-field-box pkkn-field-cost">
+              <label for="pkknNewProdCost" class="pkkn-field-label">3. Giá nhập NCC chào (VND) <span class="req-star">*</span></label>
+              <input type="text" id="pkknNewProdCost" class="dark-search pkkn-input mono" inputmode="numeric"
+                placeholder="VD: 310,000" autocomplete="off" />
+            </div>
+
+            <div class="pkkn-field-box pkkn-field-sell">
+              <label for="pkknNewProdSell" class="pkkn-field-label">4. Giá bán dự kiến tại PV (VND) <span class="req-star">*</span></label>
+              <div class="pkkn-sell-action-row">
+                <input type="text" id="pkknNewProdSell" class="dark-search pkkn-input mono" inputmode="numeric"
+                  placeholder="VD: 490,000" autocomplete="off" />
+                <button type="button" class="btn-primary-blue pkkn-eval-submit-btn" id="pkknRunEvalBtn">⚡ Phân tích &amp; Đánh giá</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pkkn-eval-result hidden" id="pkknEvalResultBox"></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">
+                📋 Bảng Thông Số Kỹ Thuật, Giá Nhập &amp; Giá Bán — Subcat Phụ Kiện Kết Nối
+                <span class="badge-blue mono" id="pkknTableBadge">-- SKU</span>
+              </h2>
+              <span class="panel-hint" id="pkknTableHint">Dữ liệu thông số được Deepsearch từ PhongVu.vn &amp; chuẩn hóa
+                theo Nhóm SP, Đầu vào, Đầu ra, Độ phân giải, Tốc độ/PD, Chiều dài • Click nút "Nạp làm mẫu so sánh NCC"
+                để đối chiếu nhanh</span>
+            </div>
+            <div class="panel-controls">
+              <input type="search" id="pkknSearchInput" class="dark-search"
+                placeholder="Tìm SKU, Tên SP, Model (15495, 80401...), Cổng, 4K/8K, 100W..." />
+              <button type="button" class="btn-primary-blue" id="pkknExportCsvBtn">⬇ Export CSV Thông Số</button>
+            </div>
+          </div>
+
+          <div class="table-wrap pc-table-wrap">
+            <table class="dark-table pkkn-spec-table">
+              <thead id="pkknTableHead"></thead>
+              <tbody id="pkknTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="canvas-footer">
+        <div class="footer-left">
+          <span class="source-pill" id="dataSourcePill">CHECKPRICE APP</span>
+          <span id="footerSource">Dữ liệu dùng chung: D:\Project_AI\Website\data • Agents: TGDD, CPS, FPT, Hacom, Wall•E</span>
+        </div>
+        <span class="mono" id="footerVersion">PHONG VŨ ACCY CHECKPRICE v1.0</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL: ADMIN CẬP NHẬT THAY ĐỔI GIÁ (INSERT FILE SO_SANH_GIA.XLSX) -->
+  <div class="modal-backdrop" id="pcScanModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="pcScanModalTitle">
+    <div class="modal-dialog" style="max-width:460px">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="pcScanModalTitle">🛠️ Admin Cập Nhật Thay Đổi Giá</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="pcCloseScanModalBtn" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+        <div class="pc-scan-last-bar" id="pcScanLastTimeInfo" style="margin-bottom:0">Khung thời gian giữa 2 lần cập nhật: --</div>
+
+        <input type="file" id="pcExcelFileInput" accept=".xlsx,.xls" class="hidden" />
+        <button type="button" class="btn-publish-live" id="pcInsertExcelBtn"
+          style="width:100%;justify-content:center;padding:12px 16px;font-size:13.5px">
+          <span>📂 Insert File <code>so_sanh_gia.xlsx</code></span>
+        </button>
+
+        <button type="button" class="btn-scan-price" id="pcRunLocalScanBtn"
+          style="width:100%;justify-content:center;padding:10px 16px;font-size:13px">
+          <span>🤖 Chạy 4 Trinh Sát &amp; Wall•E Quét Giá Mới (Local)</span>
+        </button>
+
+        <div class="update-feedback hidden" id="pcScanFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK SKU DETAIL INSPECTOR (TRONG WEB_CHECKPRICE) -->
+  <div class="modal-backdrop" id="cpSkuDetailModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="cpSkuModalTitle">
+    <div class="modal-dialog" style="max-width:640px">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="cpSkuModalTitle">🔎 Chi tiết nhanh SKU</h3>
+          <p class="modal-subtitle" id="cpSkuModalSub">--</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="cpCloseSkuModalBtn" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body" id="cpSkuModalBody" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </div>
+
+  <div class="toast-notice" id="toastNotice" role="status" aria-live="polite"></div>
+</body>
+
+</html>
